@@ -58,17 +58,80 @@ Garbage/
 
 ## Build & Run
 
-### Using `g++` (Windows / MSYS2)
+### Requirements
+
+- Windows 10/11
+- MSYS2 UCRT64 with GCC (G++)
+- C++17 compatible compiler
+- Web browser
+
+### 1. Open Project Folder
+
+Open PowerShell or VS Code terminal and navigate to the project directory:
+
+```powershell
+cd path\to\GarbageSimulation
+```
+
+### 2. Verify G++ Installation
+
+Check that GCC is installed:
+
+```powershell
+g++ --version
+```
+
+The project uses MSYS2 UCRT64 G++ compiler.
+
+### 3. Create Build Folder
+
+Create the build directory before compiling:
+
+```powershell
+New-Item -ItemType Directory -Force -Path build
+```
+
+This prevents the `cannot open output file` error.
+
+### 4. Compile the Project
+
+Run the following command in PowerShell:
+
 ```powershell
 g++ -std=c++17 -O2 -Wall -Wextra -Iinclude -Isrc src/main.cpp src/MinHeap.cpp src/Graph.cpp src/HashTable.cpp src/Truck.cpp src/GarbageRequest.cpp src/GreedySelection.cpp -o build/SmartGarbage.exe -lws2_32 -pthread
+```
+
+Wait for compilation to finish.
+
+**Important:** If compilation shows errors, fix them before proceeding.
+
+### 5. Run the Backend
+
+After successful compilation, execute:
+
+```powershell
 .\build\SmartGarbage.exe
 ```
 
-### Using `CMake`
-```powershell
-cmake -B build
-cmake --build build --config Release
-.\build\Release\SmartGarbage.exe
-```
+Keep this terminal running while using the frontend.
 
-Then open **http://localhost:8080** in your browser and click anywhere on the F-6 map to report garbage.
+### 6. Open the Frontend
+
+Open the following URL in your browser:
+
+[http://localhost:8080](http://localhost:8080)
+
+Click anywhere on the F-6 map to report a garbage collection request.
+
+### Troubleshooting
+
+| Error | Solution |
+|---|---|
+| `g++ is not recognized` | Install MSYS2 UCRT64 GCC and configure PATH |
+| `cannot open output file` | Create the `build` directory |
+| `SmartGarbage.exe is not recognized` | Compile successfully before running |
+| `httplib.h not found` | Check `include/httplib.h` |
+| `json.hpp not found` | Check `include/json.hpp` |
+| `Address already in use` | Check whether another server is using port 8080 |
+
+**Note:** You do not need CMake or MinGW Make to use the manual G++ build procedure above.
