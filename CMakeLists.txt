@@ -16,6 +16,13 @@ add_executable(SmartGarbage
     src/GreedySelection.cpp
 )
 
+add_custom_command(TARGET SmartGarbage POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/data" "$<TARGET_FILE_DIR:SmartGarbage>/data"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/frontend" "$<TARGET_FILE_DIR:SmartGarbage>/frontend"
+)
+
 if(WIN32)
     target_link_libraries(SmartGarbage ws2_32)
 endif()

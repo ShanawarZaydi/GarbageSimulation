@@ -115,6 +115,19 @@ After successful compilation, execute:
 
 Keep this terminal running while using the frontend.
 
+### Alternative: Build with CMake
+
+Run these commands from the project directory:
+
+```powershell
+cmake -S . -B build
+cmake --build build --config Release
+.\build\Release\SmartGarbage.exe
+```
+
+The CMake build copies `data` and `frontend` beside the executable, so it can also
+be launched when the current working directory is outside the project folder.
+
 ### 6. Open the Frontend
 
 Open the following URL in your browser:

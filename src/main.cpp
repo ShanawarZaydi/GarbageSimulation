@@ -2,6 +2,10 @@
 #include "httplib.h"
 #include "json.hpp"
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include "GarbageRequest.h"
 #include "Graph.h"
 #include "GreedySelection.h"
@@ -14,6 +18,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <ctime>
+#include <filesystem>
 #include <iostream>
 #include <limits>
 #include <mutex>
@@ -36,6 +41,34 @@ namespace {
     const double CHARGE_DISPATCH_RADIUS_METERS = 1500.0;
     const double MAX_ROAD_MAINTENANCE_SNAP_METERS = 80.0;
     const double DEFAULT_GARBAGE_QTY = 35.0;
+
+    filesystem::path executableDirectory(const char* executablePath) {
+#ifdef _WIN32
+        vector<wchar_t> pathBuffer(32768);
+        const DWORD length = GetModuleFileNameW(
+            nullptr, pathBuffer.data(), static_cast<DWORD>(pathBuffer.size())
+        );
+        if (length > 0 && length < pathBuffer.size()) {
+            return filesystem::path(wstring(pathBuffer.data(), length)).parent_path();
+        }
+#endif
+        return filesystem::absolute(executablePath).parent_path();
+    }
+
+    filesystem::path findAssetRoot(const char* executablePath) {
+        const filesystem::path executableDir = executableDirectory(executablePath);
+        if (filesystem::exists(executableDir / "data" / "graph.json") &&
+            filesystem::exists(executableDir / "frontend" / "index.html")) {
+            return executableDir;
+        }
+
+        const filesystem::path workingDirectory = filesystem::current_path();
+        if (filesystem::exists(workingDirectory / "data" / "graph.json") &&
+            filesystem::exists(workingDirectory / "frontend" / "index.html")) {
+            return workingDirectory;
+        }
+        return executableDir;
+    }
 }
 
 struct RoadMaintenance {
@@ -729,12 +762,16 @@ void initSimulation(SimulationState& sim) {
     }
 }
 
-int main() {
+int main(int argc, char* argv[]) {
     srand(static_cast<unsigned int>(time(nullptr)));
 
+    const filesystem::path assetRoot = findAssetRoot(argc > 0 ? argv[0] : "");
+    const filesystem::path graphPath = assetRoot / "data" / "graph.json";
+    const filesystem::path frontendPath = assetRoot / "frontend";
+
     SimulationState sim;
-    if (!sim.graph.loadFromJson("data/graph.json")) {
-        cerr << "Error loading F-6 graph data from data/graph.json" << endl;
+    if (!sim.graph.loadFromJson(graphPath.string())) {
+        cerr << "Error loading F-6 graph data from " << graphPath.string() << endl;
         return 1;
     }
 
@@ -758,7 +795,7 @@ int main() {
     });
 
     httplib::Server svr;
-    svr.set_mount_point("/", "./frontend");
+    svr.set_mount_point("/", frontendPath.string());
 
     svr.Get("/api/graph", [&](const httplib::Request&, httplib::Response& res) {
         lock_guard<mutex> lock(sim.mtx);
